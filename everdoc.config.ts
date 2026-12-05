@@ -5,7 +5,7 @@ export default defineConfig({
   site: {
     title: "Klav Atlas",
     description: "Living, auto-generated architecture atlas and reference for Klav (Rust + TypeScript + Swift).",
-    baseUrl: "https://omaralex24.github.io/klav-atlas",
+    baseUrl: "https://klav.omaralex.dev",
   },
   channels: {
     stable: { tag: /^v\d+\.\d+\.\d+$/, label: "Stable" },

@@ -4,39 +4,48 @@
 
 Auto-generated architecture atlas and reference for [`OmarAlex24/klav`](https://github.com/OmarAlex24/klav), a polyglot Rust + TypeScript + Swift monorepo, built by [Everdoc](https://github.com/OmarAlex24/everdoc). No page here is written by hand.
 
-**Live site: <https://omaralex24.github.io/klav-atlas/>**
+**Live site: <https://klav.omaralex.dev/>**
 
 Klav is spread across 13 Rust crates (core, protocol, daemon, server, CLI, proxy, FFI, WASM, …), a TypeScript browser extension and SDK, and a Swift iOS/macOS app. One static-analysis pass with no LLM maps all of it and follows calls across language boundaries: Swift → Rust over UniFFI, TypeScript → Rust over wasm-bindgen, the CLI → the daemon over its Unix-socket RPC, and HTTP clients → `klav-server`. Every box, arrow, flag and type links to the line it came from at a pinned commit.
 
 | | |
 | --- | --- |
-| [Overview](https://omaralex24.github.io/klav-atlas/) | system diagram, counts, a **Start here** reading order, and pinned key flows covering each layer of the stack |
-| [Architecture](https://omaralex24.github.io/klav-atlas/stable/architecture) | swimlane map of entrypoints, apps, Rust runtimes and the FFI/WASM adapters, with bundled RPC, HTTP, MCP and process-spawn edges |
-| [Flows](https://omaralex24.github.io/klav-atlas/stable/flows) | step-through sequence diagrams that cross languages, with source permalinks |
-| [CLI](https://omaralex24.github.io/klav-atlas/stable/reference/cli) · [HTTP](https://omaralex24.github.io/klav-atlas/stable/reference/http) · [MCP](https://omaralex24.github.io/klav-atlas/stable/reference/mcp) · [RPC](https://omaralex24.github.io/klav-atlas/stable/reference/rpc) | every `klav` command and flag, `klav-server`/`klav-proxy` route, MCP tool, and daemon/UniFFI/WASM method, with input and output shapes |
-| [**Insights**](https://omaralex24.github.io/klav-atlas/stable/insights) | bug hotspots, hidden co-change coupling, orphan contracts and layer violations, taken from git history |
-| [**Suggested rules**](https://omaralex24.github.io/klav-atlas/stable/rules) | engineering rules derived from the code and its history, with evidence, exportable as `AGENTS.md`, `SKILL.md` or Cursor rules |
-| [**Compare stable…main**](https://omaralex24.github.io/klav-atlas/compare/stable...main) | what has landed on `main` since the last release: a structural diff with breaking changes flagged, plus release notes |
+| [Overview](https://klav.omaralex.dev/) | system diagram, counts, a **Start here** reading order, and pinned key flows covering each layer of the stack |
+| [Architecture](https://klav.omaralex.dev/stable/architecture) | swimlane map of entrypoints, apps, Rust runtimes and the FFI/WASM adapters, with bundled RPC, HTTP, MCP and process-spawn edges |
+| [Flows](https://klav.omaralex.dev/stable/flows) | step-through sequence diagrams that cross languages, with source permalinks |
+| [CLI](https://klav.omaralex.dev/stable/reference/cli) · [HTTP](https://klav.omaralex.dev/stable/reference/http) · [MCP](https://klav.omaralex.dev/stable/reference/mcp) · [RPC](https://klav.omaralex.dev/stable/reference/rpc) | every `klav` command and flag, `klav-server`/`klav-proxy` route, MCP tool, and daemon/UniFFI/WASM method, with input and output shapes |
+| [**Insights**](https://klav.omaralex.dev/stable/insights) | bug hotspots, hidden co-change coupling, orphan contracts and layer violations, taken from git history |
+| [**Suggested rules**](https://klav.omaralex.dev/stable/rules) | engineering rules derived from the code and its history, with evidence, exportable as `AGENTS.md`, `SKILL.md` or Cursor rules |
+| [**Compare stable…main**](https://klav.omaralex.dev/compare/stable...main) | what has landed on `main` since the last release: a structural diff with breaking changes flagged, plus release notes |
 
 Press <kbd>⌘K</kbd> to search. Press <kbd>c</kbd> to switch between `stable` and `main` on the same page.
 
 ## For LLMs and agents
 
-- [`/llms.txt`](https://omaralex24.github.io/klav-atlas/llms.txt): site index in the [llms.txt](https://llmstxt.org) format
-- [`/stable/llms-full.txt`](https://omaralex24.github.io/klav-atlas/stable/llms-full.txt) · [`/main/llms-full.txt`](https://omaralex24.github.io/klav-atlas/main/llms-full.txt): a whole channel in one Markdown file
-- [`/stable/rules.md`](https://omaralex24.github.io/klav-atlas/stable/rules.md) · [`/stable/skill.md`](https://omaralex24.github.io/klav-atlas/stable/skill.md): the suggested rules as an `AGENTS.md` section and as a `SKILL.md`
-- [`/everdoc.json`](https://omaralex24.github.io/klav-atlas/everdoc.json): the site manifest (channels, pinned commits, comparisons)
-- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://omaralex24.github.io/klav-atlas/stable/architecture.md), advertised in its `<head>` as `<link rel="alternate" type="text/markdown">` (Markdown for Agents), next to a clean `<link rel="canonical">` and an `og.png` social card
+- [`/llms.txt`](https://klav.omaralex.dev/llms.txt): site index in the [llms.txt](https://llmstxt.org) format
+- [`/stable/llms-full.txt`](https://klav.omaralex.dev/stable/llms-full.txt) · [`/main/llms-full.txt`](https://klav.omaralex.dev/main/llms-full.txt): a whole channel in one Markdown file
+- [`/stable/rules.md`](https://klav.omaralex.dev/stable/rules.md) · [`/stable/skill.md`](https://klav.omaralex.dev/stable/skill.md): the suggested rules as an `AGENTS.md` section and as a `SKILL.md`
+- [`/everdoc.json`](https://klav.omaralex.dev/everdoc.json): the site manifest (channels, pinned commits, comparisons)
+- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://klav.omaralex.dev/stable/architecture.md), advertised in its `<head>` as `<link rel="alternate" type="text/markdown">` (Markdown for Agents), next to a clean `<link rel="canonical">` and an `og.png` social card
 
-An MCP server (stdio) backed by the live site, with `search`, `get_entity`, `find_usages`, `get_flow`, `diff_channels`, `get_architecture`, `get_hotspots`, `get_rules` and `get_impact`:
+Every page also answers `Accept: text/markdown` with its Markdown twin (`Vary: Accept`, plus a `Link` header to `llms.txt`):
 
 ```sh
-everdoc mcp --remote https://omaralex24.github.io/klav-atlas
+curl -i -H "Accept: text/markdown" https://klav.omaralex.dev/stable/architecture
+```
+
+The site is a live MCP server over Streamable HTTP at **`https://klav.omaralex.dev/mcp`** (default channel) and `https://klav.omaralex.dev/<channel>/mcp`, with `search`, `get_entity`, `find_usages`, `get_flow`, `diff_channels`, `get_architecture`, `get_hotspots`, `get_rules` and `get_impact`:
+
+```sh
+claude mcp add --transport http klav https://klav.omaralex.dev/mcp
 ```
 
 ```jsonc
-{ "mcpServers": { "klav": { "command": "everdoc", "args": ["mcp", "--remote", "https://omaralex24.github.io/klav-atlas"] } } }
+// Claude Code, Cursor, or any MCP client with Streamable HTTP
+{ "mcpServers": { "klav": { "type": "http", "url": "https://klav.omaralex.dev/mcp" } } }
 ```
+
+Or over stdio, backed by the same site: `everdoc mcp --remote https://klav.omaralex.dev`.
 
 ## The entire configuration
 
@@ -49,7 +58,7 @@ export default defineConfig({
   site: {
     title: "Klav Atlas",
     description: "Living, auto-generated architecture atlas and reference for Klav (Rust + TypeScript + Swift).",
-    baseUrl: "https://omaralex24.github.io/klav-atlas",
+    baseUrl: "https://klav.omaralex.dev",
   },
   channels: {
     stable: { tag: /^v\d+\.\d+\.\d+$/, label: "Stable" },
@@ -89,8 +98,7 @@ That's everything specific to Klav. The rest comes from Everdoc's generic extrac
 [`.github/workflows/docs.yml`](.github/workflows/docs.yml) runs at :12 and :42 past every hour, on every push to `main`, and on demand (with a `force` input):
 
 1. **`check`** (a few seconds): `git ls-remote` resolves Klav's newest `v*.*.*` tag, the head of Klav's `main`, and Everdoc's `HEAD`. It hashes them together with this config and looks the hash up in the Actions cache. If that combination is already deployed, the run stops here and costs nothing.
-2. **`build`**: runs Everdoc's GitHub Action (`uses: OmarAlex24/everdoc@main`), which builds the CLI, restores the fact cache in `.everdoc/cache` (per-file analysis keyed by git blob SHA, so unchanged files are never re-parsed), and runs `everdoc build` with `everdoc.config.ts`. It then checks both snapshots with `everdoc doctor` and uploads `dist` as the Pages artifact.
-3. **`deploy`**: publishes the artifact with `actions/deploy-pages`. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GEMINI_API_KEY` are passed through only if they exist, for optional cached AI summaries (`llm: { mode: "surgical" }`).
+2. **`build`**: runs Everdoc's GitHub Action (`uses: OmarAlex24/everdoc@main`), which builds the CLI, restores the fact cache in `.everdoc/cache` (per-file analysis keyed by git blob SHA, so unchanged files are never re-parsed), and runs `everdoc build` with `everdoc.config.ts`. It then checks both snapshots with `everdoc doctor` and deploys `dist` to the `klav-atlas` Cloudflare Pages project (`cloudflare/wrangler-action@v3`, `pages deploy --branch=main`, with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). The build's `_worker.js` serves `/mcp`, `/<channel>/mcp`, and `Accept: text/markdown`. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GEMINI_API_KEY` are passed through only if they exist, for optional cached AI summaries (`llm: { mode: "surgical" }`).
 
 ## Run it locally
 
@@ -98,9 +106,9 @@ That's everything specific to Klav. The rest comes from Everdoc's generic extrac
 git clone --depth 1 https://github.com/OmarAlex24/everdoc .everdoc-fw
 pnpm -C .everdoc-fw install --frozen-lockfile && pnpm -C .everdoc-fw build
 alias everdoc="node $PWD/.everdoc-fw/packages/cli/bin/everdoc.js"
-everdoc build                                  # reads ./everdoc.config.ts; base /klav-atlas/, output dist/
+everdoc build                                  # reads ./everdoc.config.ts; base /, output dist/
 everdoc doctor dist/stable/snapshot.json dist/main/snapshot.json
-everdoc serve --dir dist --base /klav-atlas/   # http://127.0.0.1:4321/klav-atlas/
+everdoc serve --dir dist                       # http://127.0.0.1:4321/ (with MCP at /mcp)
 ```
 
 ## See also
