@@ -4,48 +4,48 @@
 
 Auto-generated architecture atlas and reference for [`OmarAlex24/klav`](https://github.com/OmarAlex24/klav), a polyglot Rust + TypeScript + Swift monorepo, built by [Everdoc](https://github.com/OmarAlex24/everdoc). No page here is written by hand.
 
-**Live site: <https://klav.omaralex.dev/>**
+**Live site: <https://klav.everdoc.dev/>**
 
 Klav is spread across 13 Rust crates (core, protocol, daemon, server, CLI, proxy, FFI, WASM, …), a TypeScript browser extension and SDK, and a Swift iOS/macOS app. One static-analysis pass with no LLM maps all of it and follows calls across language boundaries: Swift → Rust over UniFFI, TypeScript → Rust over wasm-bindgen, the CLI → the daemon over its Unix-socket RPC, and HTTP clients → `klav-server`. Every box, arrow, flag and type links to the line it came from at a pinned commit.
 
 | | |
 | --- | --- |
-| [Overview](https://klav.omaralex.dev/) | system diagram, counts, a **Start here** reading order, and pinned key flows covering each layer of the stack |
-| [Architecture](https://klav.omaralex.dev/stable/architecture) | swimlane map of entrypoints, apps, Rust runtimes and the FFI/WASM adapters, with bundled RPC, HTTP, MCP and process-spawn edges |
-| [Flows](https://klav.omaralex.dev/stable/flows) | step-through sequence diagrams that cross languages, with source permalinks |
-| [CLI](https://klav.omaralex.dev/stable/reference/cli) · [HTTP](https://klav.omaralex.dev/stable/reference/http) · [MCP](https://klav.omaralex.dev/stable/reference/mcp) · [RPC](https://klav.omaralex.dev/stable/reference/rpc) | every `klav` command and flag, `klav-server`/`klav-proxy` route, MCP tool, and daemon/UniFFI/WASM method, with input and output shapes |
-| [**Insights**](https://klav.omaralex.dev/stable/insights) | bug hotspots, hidden co-change coupling, orphan contracts and layer violations, taken from git history |
-| [**Suggested rules**](https://klav.omaralex.dev/stable/rules) | engineering rules derived from the code and its history, with evidence, exportable as `AGENTS.md`, `SKILL.md` or Cursor rules |
-| [**Compare stable…main**](https://klav.omaralex.dev/compare/stable...main) | what has landed on `main` since the last release: a structural diff with breaking changes flagged, plus release notes |
+| [Overview](https://klav.everdoc.dev/) | system diagram, counts, a **Start here** reading order, and pinned key flows covering each layer of the stack |
+| [Architecture](https://klav.everdoc.dev/stable/architecture) | swimlane map of entrypoints, apps, Rust runtimes and the FFI/WASM adapters, with bundled RPC, HTTP, MCP and process-spawn edges |
+| [Flows](https://klav.everdoc.dev/stable/flows) | step-through sequence diagrams that cross languages, with source permalinks |
+| [CLI](https://klav.everdoc.dev/stable/reference/cli) · [HTTP](https://klav.everdoc.dev/stable/reference/http) · [MCP](https://klav.everdoc.dev/stable/reference/mcp) · [RPC](https://klav.everdoc.dev/stable/reference/rpc) | every `klav` command and flag, `klav-server`/`klav-proxy` route, MCP tool, and daemon/UniFFI/WASM method, with input and output shapes |
+| [**Insights**](https://klav.everdoc.dev/stable/insights) | bug hotspots, hidden co-change coupling, orphan contracts and layer violations, taken from git history |
+| [**Suggested rules**](https://klav.everdoc.dev/stable/rules) | engineering rules derived from the code and its history, with evidence, exportable as `AGENTS.md`, `SKILL.md` or Cursor rules |
+| [**Compare stable…main**](https://klav.everdoc.dev/compare/stable...main) | what has landed on `main` since the last release: a structural diff with breaking changes flagged, plus release notes |
 
 Press <kbd>⌘K</kbd> to search. Press <kbd>c</kbd> to switch between `stable` and `main` on the same page.
 
 ## For LLMs and agents
 
-- [`/llms.txt`](https://klav.omaralex.dev/llms.txt): site index in the [llms.txt](https://llmstxt.org) format
-- [`/stable/llms-full.txt`](https://klav.omaralex.dev/stable/llms-full.txt) · [`/main/llms-full.txt`](https://klav.omaralex.dev/main/llms-full.txt): a whole channel in one Markdown file
-- [`/stable/rules.md`](https://klav.omaralex.dev/stable/rules.md) · [`/stable/skill.md`](https://klav.omaralex.dev/stable/skill.md): the suggested rules as an `AGENTS.md` section and as a `SKILL.md`
-- [`/everdoc.json`](https://klav.omaralex.dev/everdoc.json): the site manifest (channels, pinned commits, comparisons)
-- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://klav.omaralex.dev/stable/architecture.md), advertised in its `<head>` as `<link rel="alternate" type="text/markdown">` (Markdown for Agents), next to a clean `<link rel="canonical">` and an `og.png` social card
+- [`/llms.txt`](https://klav.everdoc.dev/llms.txt): site index in the [llms.txt](https://llmstxt.org) format
+- [`/stable/llms-full.txt`](https://klav.everdoc.dev/stable/llms-full.txt) · [`/main/llms-full.txt`](https://klav.everdoc.dev/main/llms-full.txt): a whole channel in one Markdown file
+- [`/stable/rules.md`](https://klav.everdoc.dev/stable/rules.md) · [`/stable/skill.md`](https://klav.everdoc.dev/stable/skill.md): the suggested rules as an `AGENTS.md` section and as a `SKILL.md`
+- [`/everdoc.json`](https://klav.everdoc.dev/everdoc.json): the site manifest (channels, pinned commits, comparisons)
+- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://klav.everdoc.dev/stable/architecture.md), advertised in its `<head>` as `<link rel="alternate" type="text/markdown">` (Markdown for Agents), next to a clean `<link rel="canonical">` and an `og.png` social card
 
 Every page also answers `Accept: text/markdown` with its Markdown twin (`Vary: Accept`, plus a `Link` header to `llms.txt`):
 
 ```sh
-curl -i -H "Accept: text/markdown" https://klav.omaralex.dev/stable/architecture
+curl -i -H "Accept: text/markdown" https://klav.everdoc.dev/stable/architecture
 ```
 
-The site is a live MCP server over Streamable HTTP at **`https://klav.omaralex.dev/mcp`** (default channel) and `https://klav.omaralex.dev/<channel>/mcp`, with `search`, `get_entity`, `find_usages`, `get_flow`, `diff_channels`, `get_architecture`, `get_hotspots`, `get_rules` and `get_impact`:
+The site is a live MCP server over Streamable HTTP at **`https://klav.everdoc.dev/mcp`** (default channel) and `https://klav.everdoc.dev/<channel>/mcp`, with `search`, `get_entity`, `find_usages`, `get_flow`, `diff_channels`, `get_architecture`, `get_hotspots`, `get_rules` and `get_impact`:
 
 ```sh
-claude mcp add --transport http klav https://klav.omaralex.dev/mcp
+claude mcp add --transport http klav https://klav.everdoc.dev/mcp
 ```
 
 ```jsonc
 // Claude Code, Cursor, or any MCP client with Streamable HTTP
-{ "mcpServers": { "klav": { "type": "http", "url": "https://klav.omaralex.dev/mcp" } } }
+{ "mcpServers": { "klav": { "type": "http", "url": "https://klav.everdoc.dev/mcp" } } }
 ```
 
-Or over stdio, backed by the same site: `everdoc mcp --remote https://klav.omaralex.dev`.
+Or over stdio, backed by the same site: `everdoc mcp --remote https://klav.everdoc.dev`.
 
 ## The entire configuration
 
@@ -58,7 +58,7 @@ export default defineConfig({
   site: {
     title: "Klav Atlas",
     description: "Living, auto-generated architecture atlas and reference for Klav (Rust + TypeScript + Swift).",
-    baseUrl: "https://klav.omaralex.dev",
+    baseUrl: "https://klav.everdoc.dev",
   },
   channels: {
     stable: { tag: /^v\d+\.\d+\.\d+$/, label: "Stable" },

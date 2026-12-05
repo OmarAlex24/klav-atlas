@@ -100,7 +100,7 @@ jobs:
     timeout-minutes: 45
     environment:
       name: cloudflare-pages
-      url: https://klav.omaralex.dev
+      url: https://klav.everdoc.dev
     steps:
       - uses: actions/checkout@v4
 
