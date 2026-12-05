@@ -2,7 +2,7 @@
 
 [![Docs](https://github.com/OmarAlex24/klav-atlas/actions/workflows/docs.yml/badge.svg)](https://github.com/OmarAlex24/klav-atlas/actions/workflows/docs.yml)
 
-Auto-generated architecture atlas and reference for [`OmarAlex24/klav`](https://github.com/OmarAlex24/klav), a polyglot Rust + TypeScript + Swift monorepo, built by [Groundtruth](https://github.com/OmarAlex24/groundtruth). No page here is written by hand.
+Auto-generated architecture atlas and reference for [`OmarAlex24/klav`](https://github.com/OmarAlex24/klav), a polyglot Rust + TypeScript + Swift monorepo, built by [Everdoc](https://github.com/OmarAlex24/everdoc). No page here is written by hand.
 
 **Live site: <https://omaralex24.github.io/klav-atlas/>**
 
@@ -25,23 +25,24 @@ Press <kbd>⌘K</kbd> to search. Press <kbd>c</kbd> to switch between `stable` a
 - [`/llms.txt`](https://omaralex24.github.io/klav-atlas/llms.txt): site index in the [llms.txt](https://llmstxt.org) format
 - [`/stable/llms-full.txt`](https://omaralex24.github.io/klav-atlas/stable/llms-full.txt) · [`/main/llms-full.txt`](https://omaralex24.github.io/klav-atlas/main/llms-full.txt): a whole channel in one Markdown file
 - [`/stable/rules.md`](https://omaralex24.github.io/klav-atlas/stable/rules.md) · [`/stable/skill.md`](https://omaralex24.github.io/klav-atlas/stable/skill.md): the suggested rules as an `AGENTS.md` section and as a `SKILL.md`
-- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://omaralex24.github.io/klav-atlas/stable/architecture.md)
+- [`/everdoc.json`](https://omaralex24.github.io/klav-atlas/everdoc.json): the site manifest (channels, pinned commits, comparisons)
+- Every page has a `.md` sibling, e.g. [`/stable/architecture.md`](https://omaralex24.github.io/klav-atlas/stable/architecture.md), advertised in its `<head>` as `<link rel="alternate" type="text/markdown">` (Markdown for Agents), next to a clean `<link rel="canonical">` and an `og.png` social card
 
 An MCP server (stdio) backed by the live site, with `search`, `get_entity`, `find_usages`, `get_flow`, `diff_channels`, `get_architecture`, `get_hotspots`, `get_rules` and `get_impact`:
 
 ```sh
-grt mcp --remote https://omaralex24.github.io/klav-atlas
+everdoc mcp --remote https://omaralex24.github.io/klav-atlas
 ```
 
 ```jsonc
-{ "mcpServers": { "klav": { "command": "grt", "args": ["mcp", "--remote", "https://omaralex24.github.io/klav-atlas"] } } }
+{ "mcpServers": { "klav": { "command": "everdoc", "args": ["mcp", "--remote", "https://omaralex24.github.io/klav-atlas"] } } }
 ```
 
 ## The entire configuration
 
 ```ts
-// groundtruth.config.ts
-import { defineConfig } from "@groundtruth/sdk";
+// everdoc.config.ts
+import { defineConfig } from "@everdoc/sdk";
 
 export default defineConfig({
   repo: "OmarAlex24/klav",
@@ -81,30 +82,30 @@ export default defineConfig({
 });
 ```
 
-That's everything specific to Klav. The rest comes from Groundtruth's generic extractors: Rust/Cargo (including Swift UniFFI and wasm-bindgen call sites) and JS/TS.
+That's everything specific to Klav. The rest comes from Everdoc's generic extractors: Rust/Cargo (including Swift UniFFI and wasm-bindgen call sites) and JS/TS.
 
 ## How it regenerates
 
 [`.github/workflows/docs.yml`](.github/workflows/docs.yml) runs at :12 and :42 past every hour, on every push to `main`, and on demand (with a `force` input):
 
-1. **`check`** (a few seconds): `git ls-remote` resolves Klav's newest `v*.*.*` tag, the head of Klav's `main`, and Groundtruth's `HEAD`. It hashes them together with this config and looks the hash up in the Actions cache. If that combination is already deployed, the run stops here and costs nothing.
-2. **`build`**: builds Groundtruth and restores the fact cache, which stores per-file analysis keyed by git blob SHA so unchanged files are never re-parsed. It then runs `grt build --config groundtruth.config.ts --base /klav-atlas/ --out dist`, checks both snapshots with `grt doctor`, and uploads `dist` as the Pages artifact.
+1. **`check`** (a few seconds): `git ls-remote` resolves Klav's newest `v*.*.*` tag, the head of Klav's `main`, and Everdoc's `HEAD`. It hashes them together with this config and looks the hash up in the Actions cache. If that combination is already deployed, the run stops here and costs nothing.
+2. **`build`**: runs Everdoc's GitHub Action (`uses: OmarAlex24/everdoc@main`), which builds the CLI, restores the fact cache in `.everdoc/cache` (per-file analysis keyed by git blob SHA, so unchanged files are never re-parsed), and runs `everdoc build` with `everdoc.config.ts`. It then checks both snapshots with `everdoc doctor` and uploads `dist` as the Pages artifact.
 3. **`deploy`**: publishes the artifact with `actions/deploy-pages`. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GEMINI_API_KEY` are passed through only if they exist, for optional cached AI summaries (`llm: { mode: "surgical" }`).
 
 ## Run it locally
 
 ```sh
-git clone --depth 1 https://github.com/OmarAlex24/groundtruth .groundtruth-fw
-pnpm -C .groundtruth-fw install --frozen-lockfile && pnpm -C .groundtruth-fw build
-alias grt="node $PWD/.groundtruth-fw/packages/cli/bin/grt.js"
-grt build --config groundtruth.config.ts --base /klav-atlas/ --out dist
-grt doctor dist/stable/snapshot.json dist/main/snapshot.json
-grt serve --dir dist --base /klav-atlas/   # http://127.0.0.1:4321/klav-atlas/
+git clone --depth 1 https://github.com/OmarAlex24/everdoc .everdoc-fw
+pnpm -C .everdoc-fw install --frozen-lockfile && pnpm -C .everdoc-fw build
+alias everdoc="node $PWD/.everdoc-fw/packages/cli/bin/everdoc.js"
+everdoc build                                  # reads ./everdoc.config.ts; base /klav-atlas/, output dist/
+everdoc doctor dist/stable/snapshot.json dist/main/snapshot.json
+everdoc serve --dir dist --base /klav-atlas/   # http://127.0.0.1:4321/klav-atlas/
 ```
 
 ## See also
 
-- [Groundtruth](https://github.com/OmarAlex24/groundtruth): the engine behind this site
+- [Everdoc](https://github.com/OmarAlex24/everdoc): the engine behind this site
 - [T3 Code Atlas](https://github.com/OmarAlex24/t3code-atlas): the same approach applied to a TypeScript/Effect monorepo
 
 ## License

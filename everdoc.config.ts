@@ -1,4 +1,4 @@
-import { defineConfig } from "@groundtruth/sdk";
+import { defineConfig } from "@everdoc/sdk";
 
 export default defineConfig({
   repo: "OmarAlex24/klav",

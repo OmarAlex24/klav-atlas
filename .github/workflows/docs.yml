@@ -1,6 +1,6 @@
 name: Docs
 
-# Regenerates the atlas whenever Klav tags a release or moves `main`, Groundtruth changes, or this
+# Regenerates the atlas whenever Klav tags a release or moves `main`, Everdoc changes, or this
 # repository's config or workflow changes. Scheduled runs that find nothing new stop after the
 # `check` job (a few seconds, no build minutes spent on Node or extraction).
 
@@ -31,9 +31,9 @@ defaults:
 
 env:
   UPSTREAM: https://github.com/OmarAlex24/klav.git
-  GROUNDTRUTH: OmarAlex24/groundtruth
-  # Mirrors of the channels in groundtruth.config.ts (POSIX ERE / branch), used only to decide
-  # whether a rebuild is needed; Groundtruth itself resolves channels from the config.
+  EVERDOC: OmarAlex24/everdoc
+  # Mirrors of the channels in everdoc.config.ts (POSIX ERE / branch), used only to decide
+  # whether a rebuild is needed; Everdoc itself resolves channels from the config.
   STABLE_TAG: '^v[0-9]+\.[0-9]+\.[0-9]+$'
   MAIN_BRANCH: main
 
@@ -44,12 +44,11 @@ jobs:
     outputs:
       key: ${{ steps.key.outputs.key }}
       hit: ${{ steps.cache.outputs.cache-hit == 'true' }}
-      groundtruth: ${{ steps.key.outputs.groundtruth }}
       build: ${{ steps.cache.outputs.cache-hit != 'true' || inputs.force == true }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Resolve latest stable tag, main HEAD, and Groundtruth HEAD
+      - name: Resolve latest stable tag, main HEAD, and Everdoc HEAD
         id: key
         run: |
           refs=$(git ls-remote --tags "$UPSTREAM")
@@ -65,18 +64,17 @@ jobs:
           }
           latest stable "$STABLE_TAG"
           main="$MAIN_BRANCH $(git ls-remote "$UPSTREAM" "refs/heads/$MAIN_BRANCH" | cut -f1)"
-          groundtruth=$(git ls-remote "https://github.com/$GROUNDTRUTH.git" HEAD | cut -f1)
+          everdoc=$(git ls-remote "https://github.com/$EVERDOC.git" HEAD | cut -f1)
           # The config and this workflow (by blob SHA).
-          config=$(git ls-files -s groundtruth.config.ts .github/workflows/docs.yml | sha256sum | cut -c1-16)
-          key=$(printf '%s\n' "$stable" "$main" "$groundtruth" "$config" | sha256sum | cut -c1-32)
+          config=$(git ls-files -s everdoc.config.ts .github/workflows/docs.yml | sha256sum | cut -c1-16)
+          key=$(printf '%s\n' "$stable" "$main" "$everdoc" "$config" | sha256sum | cut -c1-32)
           echo "key=$key" >> "$GITHUB_OUTPUT"
-          echo "groundtruth=$groundtruth" >> "$GITHUB_OUTPUT"
           {
             echo "| Input | Value |"
             echo "| --- | --- |"
             echo "| stable | \`$stable\` |"
             echo "| main | \`$main\` |"
-            echo "| groundtruth | \`$groundtruth\` |"
+            echo "| everdoc | \`$everdoc\` |"
             echo "| config | \`$config\` |"
             echo "| key | \`built-$key\` |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -85,7 +83,7 @@ jobs:
         id: cache
         uses: actions/cache/restore@v4
         with:
-          path: .gt/built
+          path: .everdoc/built
           key: built-${{ steps.key.outputs.key }}
           lookup-only: true
 
@@ -105,61 +103,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check out Groundtruth
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.GROUNDTRUTH }}
-          ref: ${{ needs.check.outputs.groundtruth }}
-          path: .groundtruth-fw
-
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: .groundtruth-fw/package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: .groundtruth-fw/pnpm-lock.yaml
-
-      - name: Build Groundtruth
-        working-directory: .groundtruth-fw
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-          mkdir -p "$RUNNER_TEMP/bin"
-          ln -s "$PWD/packages/cli/bin/grt.js" "$RUNNER_TEMP/bin/grt"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-
-      - name: Restore the fact cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .gt/cache
-          key: gt-facts-${{ needs.check.outputs.key }}
-          restore-keys: gt-facts-
-
-      # Optional AI summaries: used only with `llm: { mode: "surgical" }` in groundtruth.config.ts.
-      # Unset secrets arrive as empty strings, which Groundtruth treats as absent (summaries skipped).
-      # Summaries are cached by content hash in .gt/cache, so unchanged code costs no tokens.
+      # Everdoc's composite action: installs and builds the CLI at OmarAlex24/everdoc@main, restores
+      # and saves the per-file fact cache (.everdoc/cache, keyed by git blob SHA, so unchanged files
+      # are never re-parsed), and runs `everdoc build` with everdoc.config.ts (base path and output
+      # directory come from site.baseUrl and site.outDir).
+      # Optional AI summaries: used only with `llm: { mode: "surgical" }` in everdoc.config.ts.
+      # Unset secrets arrive as empty strings, which Everdoc treats as absent (summaries skipped).
+      # Summaries are cached by content hash in .everdoc/cache, so unchanged code costs no tokens.
       - name: Build the atlas
+        id: everdoc
+        uses: OmarAlex24/everdoc@main
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: grt build --config groundtruth.config.ts --base /klav-atlas/ --out dist
 
       - name: Validate snapshots
-        run: grt doctor dist/stable/snapshot.json dist/main/snapshot.json | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          OUT: ${{ steps.everdoc.outputs.out-dir }}
+        run: node "$EVERDOC_BIN" doctor "$OUT/stable/snapshot.json" "$OUT/main/snapshot.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
-
-      - name: Save the fact cache
-        uses: actions/cache/save@v4
-        with:
-          path: .gt/cache
-          key: gt-facts-${{ needs.check.outputs.key }}
+          path: ${{ steps.everdoc.outputs.out-dir }}
 
   deploy:
     needs: [check, build]
@@ -176,10 +142,10 @@ jobs:
       # Recorded only after a successful deploy, so a failed deploy is retried on the next run.
       - name: Mark as built
         if: needs.check.outputs.hit != 'true'
-        run: mkdir -p .gt && echo "${{ needs.check.outputs.key }}" > .gt/built
+        run: mkdir -p .everdoc && echo "${{ needs.check.outputs.key }}" > .everdoc/built
 
       - if: needs.check.outputs.hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: .gt/built
+          path: .everdoc/built
           key: built-${{ needs.check.outputs.key }}
